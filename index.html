@@ -149,7 +149,7 @@
       <div id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- VIEW 4: FAVORITE PIC (6 SLOT SAHAJA) -->
+    <!-- VIEW 4: FAVORITE PIC (6 GAMBAR SAHAJA) -->
     <section id="view-favorite" class="view-section rounded-3xl overflow-hidden parchment min-h-[520px] flex-col p-6 sm:p-10 gap-6">
       <div class="flex items-center justify-between">
         <h2 class="font-script text-4xl sm:text-5xl text-[#6b3324]">Favorite Pic</h2>
@@ -176,14 +176,14 @@
         'IMG-20261214-WA0053.jpg'
       ];
 
-      // 6 gambar sahaja untuk Favorite Pic (ganti dengan nama fail sebenar dalam "Gambar sorang")
+      // 6 gambar untuk Favorite Pic (dari tangkapan skrin muat naik)
       const FAVORITE_FILES = [
-        'NAMA_GAMBAR_1.jpg',
-        'NAMA_GAMBAR_2.jpg',
-        'NAMA_GAMBAR_3.jpg',
-        'NAMA_GAMBAR_4.jpg',
-        'NAMA_GAMBAR_5.jpg',
-        'NAMA_GAMBAR_6.jpg'
+        'IMG-20261227-WA0076.jpg',
+        'IMG-20261227-WA0186.jpg',
+        'IMG-20261218-WA0029.jpg',
+        'IMG-20261216-WA0101.jpg',
+        'IMG-20261215-WA0387.jpg',
+        'IMG-20261215-WA0361.jpg'
       ];
 
       function makePlaceholderDataUrl(label) {
@@ -203,17 +203,23 @@
         return canvas.toDataURL('image/png');
       }
 
-      function attachImg(slot, src, alt, fallbackLabel) {
+      function attachImg(slot, candidates, alt, fallbackLabel) {
         if (!slot) return;
         slot.innerHTML = '';
         const img = document.createElement('img');
         img.alt = alt;
         img.loading = 'eager';
-        img.src = src;
-        img.onerror = function () {
-          this.onerror = null;
-          this.src = makePlaceholderDataUrl(fallbackLabel);
-        };
+        let idx = 0;
+        function tryNext() {
+          if (idx < candidates.length) {
+            img.src = candidates[idx++];
+          } else {
+            img.onerror = null;
+            img.src = makePlaceholderDataUrl(fallbackLabel);
+          }
+        }
+        img.onerror = tryNext;
+        tryNext();
         slot.appendChild(img);
       }
 
@@ -237,7 +243,7 @@
 
       attachImg(
         document.querySelector('[data-slot="letter-photo"]'),
-        `./${encodeURI(LETTER_PHOTO)}`,
+        [`./${encodeURI(LETTER_PHOTO)}`, `./${encodeURI(SOLO_FOLDER)}/${encodeURI(LETTER_PHOTO)}`],
         'Letter Photo',
         'Letter #1'
       );
@@ -249,7 +255,12 @@
           card.className = 'bg-white p-2 pb-4 shadow-md rounded-sm';
           const slot = document.createElement('div');
           slot.className = 'photo-slot aspect-[4/5] w-full rounded-sm';
-          attachImg(slot, `./${encodeURI(file)}`, `Memory ${i + 1}`, `Memory #${i + 1}`);
+          attachImg(
+            slot,
+            [`./${encodeURI(file)}`, `./${encodeURI(SOLO_FOLDER)}/${encodeURI(file)}`],
+            `Memory ${i + 1}`,
+            `Memory #${i + 1}`
+          );
           const cap = document.createElement('figcaption');
           cap.className = 'font-hand text-center text-sm text-[#4e2a1e] mt-2';
           cap.textContent = `Memory #${i + 1}`;
@@ -268,7 +279,7 @@
           slot.className = 'photo-slot aspect-[4/5] w-full rounded-sm';
           attachImg(
             slot,
-            `./${encodeURI(SOLO_FOLDER)}/${encodeURI(file)}`,
+            [`./${encodeURI(file)}`, `./${encodeURI(SOLO_FOLDER)}/${encodeURI(file)}`],
             `Favorite ${i + 1}`,
             `Favorite #${i + 1}`
           );
